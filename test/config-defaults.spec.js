@@ -15,7 +15,7 @@ describe('config-defaults', () => {
     mockery.registerMock('connect-history-api-fallback', fallbackMock);
 
     loggerMock = sinon.stub();
-    mockery.registerMock('connect-logger', loggerMock);
+    mockery.registerMock('./safe-logger', loggerMock);
 
     mockery.registerAllowable('../lib/config-defaults');
   });

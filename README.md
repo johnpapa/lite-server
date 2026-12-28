@@ -3,10 +3,14 @@
 Lightweight _development only_ node server that serves a web app, opens it in the browser, refreshes when html or javascript change, injects CSS changes using sockets, and has a fallback page when a route is not found.
 
 [![AI-Ready](https://img.shields.io/badge/AI--Ready-Full-green?logo=githubcopilot)](https://github.com/johnpapa/ai-ready)
-[![Dependency Status](https://david-dm.org/johnpapa/lite-server.svg)](https://david-dm.org/johnpapa/lite-server)
-[![npm version](https://badge.fury.io/js/lite-server.svg)](http://badge.fury.io/js/lite-server)
-[![Build Status](https://travis-ci.org/johnpapa/lite-server.svg?branch=main)](https://travis-ci.org/johnpapa/lite-server) [![Greenkeeper badge](https://badges.greenkeeper.io/johnpapa/lite-server.svg)](https://greenkeeper.io/)
-[![Build Status](https://dev.azure.com/johnpapa/lite-server/_apis/build/status/johnpapa.lite-server?branchName=main)](https://dev.azure.com/johnpapa/lite-server/_build/latest?definitionId=4&branchName=main&WT.mc_id=liteserver-github-jopapa)
+[![npm version](https://badge.fury.io/js/lite-server.svg)](https://www.npmjs.com/package/lite-server)
+[![CI](https://github.com/johnpapa/lite-server/actions/workflows/ci.yml/badge.svg)](https://github.com/johnpapa/lite-server/actions/workflows/ci.yml)
+
+## Project status
+
+`lite-server` is feature complete and lightly maintained. Serious security fixes may still ship, but no new features are planned and questions may not get an answer. See [Common questions](#common-questions) first.
+
+Starting a new app? Use the dev server that comes with your framework, such as the Angular CLI's `ng serve` or [Vite](https://vite.dev/). They do more than `lite-server` does. `lite-server` still works well for a plain folder of files.
 
 ## Why
 
@@ -162,6 +166,62 @@ When using `lite-server` to run end to end tests, we may not want to log verbose
     }
   }
 ```
+
+## Common questions
+
+Put these in `bs-config.js` in your project's folder. They are all [BrowserSync options](https://browsersync.io/docs/options), and you can combine them.
+
+| I want to | Use |
+| --- | --- |
+| Change the port | `port: 8080` |
+| Listen only on this computer | `listen: '127.0.0.1'` |
+| Open a page other than the root | `startPath: '/app/'` |
+| Serve a second folder | `server: { baseDir: 'src', routes: { '/node_modules': 'node_modules' } }` |
+| Serve over HTTPS | `https: true` |
+| Stop the browser from opening | `open: false` |
+| Inject CSS changes without a reload | `injectChanges: true` |
+| Stop logging each request | `server: { middleware: { 0: null } }` |
+| Turn off the `index.html` fallback, for a site that isn't a SPA | `server: { middleware: { 1: null } }` |
+| List the files in a folder | `server: { directory: true, middleware: { 1: null } }` |
+
+**Send CORS headers.** Set `cors: true`. If the browser sends a preflight `OPTIONS` request, answer it too:
+
+```js
+module.exports = {
+  cors: true,
+  server: {
+    middleware: {
+      2: (req, res, next) => {
+        if (req.method !== 'OPTIONS') {
+          return next();
+        }
+        res.statusCode = 204;
+        res.end();
+      },
+    },
+  },
+};
+```
+
+**Fix "Cannot GET" on a route with a dot in it.** The fallback treats a dot as a file name. Install `connect-history-api-fallback` in your project and turn that rule off:
+
+```js
+module.exports = {
+  server: {
+    middleware: {
+      1: require('connect-history-api-fallback')({
+        index: '/index.html',
+        disableDotRule: true,
+        htmlAcceptHeaders: ['text/html'],
+      }),
+    },
+  },
+};
+```
+
+**Send API calls to another server.** Use `http-proxy-middleware`. Its docs have a [lite-server recipe](https://github.com/chimurai/http-proxy-middleware/blob/master/recipes/servers.md#lite-server).
+
+**Styles or scripts return 404 on a deep link.** Add `<base href="/">` to the `<head>` of your `index.html`, so relative paths start from the root.
 
 ## Known Issues
 
