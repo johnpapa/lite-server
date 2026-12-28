@@ -105,4 +105,20 @@ describe('lite-server', () => {
     );
     assert.ok(bsConfigMock.calledWith(bs), 'browsersync passed into bsconfig fn');
   });
+
+  [
+    ['info', true],
+    ['debug', true],
+    ['warn', false],
+    ['silent', false]
+  ].forEach(([logLevel, printed]) => {
+    it(`should ${printed ? '' : 'not '}print the config when logLevel is ${logLevel}`, () => {
+      mockery.registerMock(path.resolve('./bs-config'), { logLevel });
+
+      const liteServer = require('../lib/lite-server');
+      liteServer({ console: consoleStubs, argv: [] }, callbackStub);
+
+      assert.strictEqual(consoleStubs.log.called, printed);
+    });
+  });
 });

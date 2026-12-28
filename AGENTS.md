@@ -11,10 +11,12 @@ lite-server/
 ├── bin/lite-server             # CLI entry point
 ├── lib/
 │   ├── config-defaults.js      # Default BrowserSync configuration
+│   ├── safe-logger.js          # Request logger that rejects paths it can't decode
 │   └── lite-server.js          # Core server logic — config loading, merging, BrowserSync init
 ├── index.js                    # Public API entry point (exports server + defaults)
 ├── test/
 │   ├── config-defaults.spec.js # Unit tests for default config
+│   ├── safe-logger.spec.js     # Unit tests for the request logger
 │   └── lite-server.spec.js     # Unit tests for core server logic
 ├── .eslintrc                   # ESLint configuration (strict rule set)
 ├── package.json                # npm metadata, dependencies, scripts
@@ -31,7 +33,7 @@ lite-server/
 | Package manager | npm |
 | Core dependency | BrowserSync |
 | Linting | ESLint (strict config in `.eslintrc`) |
-| Testing | Mocha + Istanbul (coverage) |
+| Testing | Mocha + c8 (coverage) |
 | Mocking | Mockery + Sinon |
 | Assertions | Node.js built-in `assert` |
 
@@ -50,7 +52,7 @@ npm test
 The `npm test` command runs:
 
 1. `eslint *.js lib/*.js` — lint all source files
-2. `istanbul cover _mocha -- -R spec` — run Mocha tests with Istanbul coverage
+2. `c8 --reporter=text-summary mocha` — run Mocha tests with c8 coverage
 
 ## How It Works
 
