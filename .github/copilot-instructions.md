@@ -41,7 +41,7 @@ This is a **lightweight npm package** — a development server wrapping BrowserS
 
 ```bash
 npm install    # Install dependencies
-npm test       # Run ESLint + Mocha/Istanbul coverage
+npm test       # Run ESLint + Mocha/c8 coverage
 ```
 
 ## Maintenance Matrix
