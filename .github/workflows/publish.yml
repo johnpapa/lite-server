@@ -1,0 +1,54 @@
+name: Publish
+
+# Publishes the version in package.json to npm, only when John starts it from the
+# Actions tab. Then it adds the git tag and the GitHub release, using the notes in
+# CHANGELOG.md. A second run skips whatever the first one finished.
+# There is no npm token: npm trusts this repository and this file name, so renaming
+# the file stops publishing. https://docs.npmjs.com/trusted-publishers
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: publish
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # add the tag and the GitHub release
+      id-token: write # sign in to npm
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Read the version and its notes
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          awk -v heading="## $version" '$0 == heading { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "CHANGELOG.md has no notes for $version"; exit 1; }
+
+      - name: Publish to npm
+        run: |
+          if [ "$(npm view "lite-server@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "$VERSION is already on npm"
+          else
+            npm publish
+          fi
+
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "v$VERSION" > /dev/null 2>&1 ||
+            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
