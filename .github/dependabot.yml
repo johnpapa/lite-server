@@ -4,6 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Security updates only; they ignore this limit
+    open-pull-requests-limit: 0
     labels:
       - "dependencies"
 
@@ -11,5 +13,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Security updates only; they ignore this limit
+    open-pull-requests-limit: 0
     labels:
       - "dependencies"
